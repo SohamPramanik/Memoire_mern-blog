@@ -8,14 +8,16 @@ const id = randomBytes(8).toString("hex");
 const port = Number(process.env.TEST_MONGO_PORT || 27017);
 process.env.MONGO_URI = "mongodb://127.0.0.1:" + port + "/memoire_test_" + id;
 process.env.JWT_SECRET = randomBytes(48).toString("hex");
-process.env.CLIENT_URL = "http://localhost:5173";
+const client = "https://memoire.example";
+const preview = "https://preview.memoire.example";
+process.env.CLIENT_URL = client + ", " + preview + "/";
 const app = require("./server");
 const connect = require("./config/db");
 const User = require("./models/User");
 let server, base;
 
 async function request(method, path, status, token, body) {
-  const headers = { Origin: process.env.CLIENT_URL };
+  const headers = { Origin: client };
   if (token) headers.Authorization = "Bearer " + token;
   if (body && !(body instanceof FormData)) {
     headers["Content-Type"] = "application/json";
@@ -25,7 +27,7 @@ async function request(method, path, status, token, body) {
   const data = await res.json();
   assert.equal(
     res.headers.get("access-control-allow-origin"),
-    process.env.CLIENT_URL,
+    client,
   );
   assert.equal(
     res.status,
@@ -500,6 +502,45 @@ test("pre-gallery accounts, journeys, comments and single-media posts survive ed
       if (options.sparse) assert.ok(actual.sparse);
     }
   }
+});
+
+test("release contract: profile, public directory, limits and both frontend origins", async () => {
+  const account = { username: "ReleaseQA", email: "release@example.org", password };
+  const { user: created } = await register(account, 201);
+  const { token } = await login(account);
+  for (const origin of [client, preview, preview + ".invalid"]) {
+    const response = await fetch(base + "/api/auth/me", {
+      method: "OPTIONS",
+      headers: {
+        Origin: origin,
+        "Access-Control-Request-Method": "PUT",
+        "Access-Control-Request-Headers": "authorization,content-type",
+      },
+    });
+    const allowed = response.headers.get("access-control-allow-origin");
+    if (origin.endsWith(".invalid")) {
+      assert.equal(allowed, null);
+      continue;
+    }
+    assert.equal(allowed, origin);
+    assert.match(response.headers.get("access-control-allow-methods"), /\bPUT\b/);
+    assert.match(response.headers.get("access-control-allow-headers"), /authorization/i);
+    const me = await fetch(base + "/api/auth/me", {
+      headers: { Origin: origin, Authorization: "Bearer " + token },
+    });
+    assert.equal(me.headers.get("access-control-allow-origin"), origin);
+    assert.equal(me.status, 200);
+    const { user: profile } = await me.json();
+    assert.equal(profile.id, created.id);
+    assert.equal(profile.password, undefined);
+  }
+  const missing = jwt.sign({ id: new mongoose.Types.ObjectId() }, process.env.JWT_SECRET);
+  await request("GET", "/api/auth/me", 401, missing);
+  await request("GET", "/api/posts/myposts", 200, token);
+  await request("GET", "/api/journeys", 200, token);
+  await request("GET", "/api/journeys/public", 200);
+  const limits = await request("GET", "/api/media-limits", 200);
+  assert.ok(limits.files > 0 && limits.fileMB > 0 && limits.avatarMB > 0);
 });
 
 test("CORS, malformed input, unknown routes and auth throttling", async () => {

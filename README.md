@@ -71,6 +71,26 @@ The production build requires an explicit HTTPS URL ending in /api. This example
 4. **Vercel** — Choose frontend as the root, Vite, Node 24, `npm ci`, `npm run build` and output directory `dist`. Set VITE_API_URL to the confirmed Render origin plus /api in the correct environment. Use a staging API for preview builds. Keep [the SPA rewrite](frontend/vercel.json) for [deep-link refreshes](https://vercel.com/docs/frameworks/frontend/vite). Rebuild after environment changes.
 5. **Staging gate** — Confirm /health returns 200, allowed-origin preflight succeeds, and a new staging account can register, log in, refresh and log out. Exercise two-account privacy, upload actual images and videos, restart staging and verify delivery again. Review index creation logs and account counts. Obtain approval before releasing or changing production configuration.
 
+### Verify API compatibility before promoting a frontend
+
+Deploy the matching backend first. Keep the previous health check until the new
+`/health` returns 200. When testing a trusted preview, include both exact HTTPS
+origins in Render's comma-separated `CLIENT_URL`. The older backend treats
+that variable as one origin, so apply the list with the new server version.
+Remove temporary preview access after testing.
+
+Run the read-only check from the repository root. Append the trusted preview
+origin as another argument when applicable.
+
+```sh
+node backend/check-deployment.js https://mern-blog-backend-0igg.onrender.com https://mern-blog-delta-olive.vercel.app
+```
+
+Stop on a nonzero exit. A signed-out profile request should return 401 and
+the public Journey list should return 200. A 404 for the profile or media
+limits can indicate an older backend. Confirm the deployed Git revision and
+run authenticated QA including a profile edit before promoting the frontend.
+
 ## API conventions
 
 All data routes start with /api. Register with POST /auth/register and sign in with POST /auth/login. Send the JWT as a Bearer token for authenticated requests. Sessions expire after seven days. New usernames use 3–30 characters. New passwords require 8 characters and at most 72 UTF-8 bytes. Login preserves legacy password compatibility.
