@@ -51,33 +51,24 @@ const postSchema = new mongoose.Schema(
       required: true,
     },
 
+    // Keep the original first-file field readable for old clients and legacy strings.
     media: {
-      url: {
-        type: String,
-        default: "",
-      },
-
-      type: {
-        type: String,
-        enum: ["image", "video", ""],
-        default: "",
-      },
-
-      originalName: {
-        type: String,
-        default: "",
-      },
-
-      publicId: {
-        type: String,
-        default: "",
-      },
-
-      resourceType: {
-        type: String,
-        enum: ["image", "video", ""],
-        default: "",
-      },
+      type: mongoose.Schema.Types.Mixed,
+      default: () => ({ url: "", type: "" }),
+    },
+    mediaVersion: { type: Number, default: 0 },
+    attachments: {
+      type: [
+        new mongoose.Schema({
+          url: { type: String, required: true },
+          type: { type: String, enum: ["image", "video"], required: true },
+          originalName: String,
+          publicId: String,
+          resourceType: String,
+          managed: Boolean,
+        }),
+      ],
+      default: undefined,
     },
 
     privacy: {
@@ -119,7 +110,11 @@ const postSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    optimisticConcurrency: true,
   },
 );
 
+postSchema.index({ privacy: 1, createdAt: -1, _id: -1 });
+postSchema.index({ author: 1, createdAt: -1, _id: -1 });
+postSchema.index({ journey: 1, createdAt: -1, _id: -1 });
 module.exports = mongoose.model("Post", postSchema);

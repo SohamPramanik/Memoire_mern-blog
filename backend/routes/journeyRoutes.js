@@ -7,6 +7,7 @@ const authMiddleware = require("../middleware/authMiddleware");
 const {
   createJourney,
   getMyJourneys,
+  getPublicJourneys,
   getSingleJourney,
   updateJourney,
   deleteJourney,
@@ -28,7 +29,8 @@ router.get("/", authMiddleware, getMyJourneys);
 // GET SINGLE JOURNEY
 // =========================================================
 
-router.get("/:id", authMiddleware, getSingleJourney);
+router.get("/public", getPublicJourneys);
+router.get("/:id", authMiddleware.optional, getSingleJourney);
 
 // =========================================================
 // UPDATE JOURNEY
