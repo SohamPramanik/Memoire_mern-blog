@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, ArrowRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import AuthForm from "../components/AuthForm";
 
-import API from "../services/api";
-import "./Login.css";
+import API, { requestError } from "../services/api";
+import { notify } from "../services/stories";
 
 function Login() {
   const navigate = useNavigate();
@@ -13,9 +13,12 @@ function Login() {
     password: "",
   });
 
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() =>
+    new URLSearchParams(window.location.search).has("expired")
+      ? "Your session has ended. Please sign in again."
+      : "",
+  );
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -41,111 +44,30 @@ function Login() {
     try {
       const response = await API.post("/auth/login", formData);
 
-      console.log("LOGIN RESPONSE:", response.data);
-
-      if (response.data.token) {
-        localStorage.setItem("token", response.data.token);
-      }
-
-      if (response.data.user) {
-        localStorage.setItem("user", JSON.stringify(response.data.user));
-
-        if (response.data.user._id) {
-          localStorage.setItem("userId", response.data.user._id);
-        }
-      }
-
+      const { token, user } = response.data;
+      if (!token || !user?.id) throw new Error("Invalid session.");
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+      localStorage.setItem("userId", user.id);
       window.dispatchEvent(new Event("auth-change"));
 
-      navigate("/profile");
+      navigate("/profile", { replace: true });
+      notify("Welcome back, " + user.username + ".");
     } catch (err) {
-      console.error("LOGIN ERROR:", err.response?.data || err);
-
-      setError(
-        err.response?.data?.message ||
-          err.response?.data?.error ||
-          "Login failed. Please check your credentials.",
-      );
+      setError(requestError(err, "Login failed. Please try again."));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main className="login-page">
-      <div className="login-card">
-        <div className="login-header">
-          <div className="login-logo">MEMOIRE</div>
-
-          <h1>Welcome back.</h1>
-
-          <p>Continue writing your story, one moment at a time.</p>
-        </div>
-
-        {error && <div className="login-error">{error}</div>}
-
-        <form className="login-form" onSubmit={handleSubmit}>
-          <div className="login-field">
-            <label htmlFor="email">Email</label>
-
-            <input
-              id="email"
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="you@example.com"
-              autoComplete="email"
-              required
-            />
-          </div>
-
-          <div className="login-field">
-            <label htmlFor="password">Password</label>
-
-            <div className="password-wrapper">
-              <input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="Enter your password"
-                autoComplete="current-password"
-                required
-              />
-
-              <button
-                type="button"
-                className="password-toggle"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </div>
-
-          <button type="submit" className="login-submit" disabled={loading}>
-            {loading ? (
-              "Signing in..."
-            ) : (
-              <>
-                Sign in
-                <ArrowRight size={17} />
-              </>
-            )}
-          </button>
-        </form>
-
-        <div className="login-footer">
-          <span>Don't have an account?</span>
-
-          <Link to="/register">Create an account</Link>
-        </div>
-      </div>
-    </main>
+    <AuthForm
+      values={formData}
+      onChange={handleChange}
+      onSubmit={handleSubmit}
+      error={error}
+      busy={loading}
+    />
   );
 }
-
 export default Login;

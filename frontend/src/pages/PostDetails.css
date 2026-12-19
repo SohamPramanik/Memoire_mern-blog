@@ -1,692 +1,134 @@
-/* =========================================================
-   POST DETAILS PAGE
-   Memoire — Editorial Story View
-   ========================================================= */
-
-.post-details-page {
-  min-height: calc(100vh - 72px);
-
-  background: #f8f6f1;
-
-  padding: 70px 24px 100px;
+.reader {
+  padding-top: clamp(20px, 3vw, 44px);
 }
-
-/* =========================================================
-   MAIN CONTAINER
-   ========================================================= */
-
-.post-details-container {
-  max-width: 900px;
-
-  margin: 0 auto;
+.reader .sheet {
+  max-width: 740px;
 }
-
-/* =========================================================
-   BACK TO FEED
-   ========================================================= */
-
-.post-details-back {
-  display: inline-flex;
-  align-items: center;
-
-  gap: 8px;
-
-  margin-bottom: 34px;
-
-  color: #6f6a61;
-
-  text-decoration: none;
-
-  font-family: "DM Sans", sans-serif;
-
-  font-size: 14px;
-  font-weight: 500;
-
-  transition:
-    color 0.2s ease,
-    transform 0.2s ease;
+.reader header {
+  gap: 28px;
 }
-
-.post-details-back:hover {
-  color: #1f1d1a;
-
-  transform: translateX(-3px);
-}
-
-/* =========================================================
-   MEDIA
-   ========================================================= */
-
-.post-details-media-container {
-  width: 100%;
-
-  margin-bottom: 42px;
-
-  border-radius: 18px;
-
-  overflow: hidden;
-
-  background: #ebe7df;
-
-  border: 1px solid #e1ddd4;
-
-  display: flex;
-
-  align-items: center;
-  justify-content: center;
-}
-
-/*
-   IMPORTANT:
-   Do NOT use object-fit: cover here.
-
-   Cover crops the image.
-   Contain + height:auto preserves the complete image.
-*/
-
-.post-details-media {
-  display: block;
-
-  width: 100%;
-
-  height: auto;
-
-  max-width: 100%;
-
-  max-height: 75vh;
-
-  object-fit: contain;
-
-  background: #ebe7df;
-}
-
-/* =========================================================
-   CONTENT
-   ========================================================= */
-
-.post-details-content {
-  padding: 0 10px;
-}
-
-/* =========================================================
-   TITLE
-   ========================================================= */
-
-.post-details-content h1 {
-  margin: 0 0 28px;
-
-  color: #1f1d1a;
-
-  font-family: "Playfair Display", Georgia, serif;
-
-  font-size: clamp(42px, 6vw, 68px);
-
-  font-weight: 500;
-
+.reader h1 {
+  font-weight: 510;
   line-height: 1.08;
-
-  letter-spacing: -1.5px;
 }
-
-/* =========================================================
-   META INFORMATION
-   ========================================================= */
-
-.post-details-meta {
+.reader .byline {
+  --avatar: 46px;
+}
+.cover {
+  width: min(100% - 36px, 1050px);
+  margin: 40px auto 0;
+}
+.cover img,
+.cover video {
+  width: 100%;
+  max-height: 76vh;
+  object-fit: contain;
+  border-radius: var(--radius);
+  background: #f0eee6;
+}
+.prose {
+  margin-block: clamp(32px, 4.2vw, 56px);
+  font: 400 clamp(1.23rem, 1.7vw, 1.46rem)/var(--reading) var(--serif);
+  font-optical-sizing: auto;
+}
+.prose p {
+  color: #21352f;
+  white-space: pre-wrap;
+}
+.prose p + p {
+  margin-top: 1.3em;
+}
+.reactions {
   display: flex;
-
   align-items: center;
-
-  flex-wrap: wrap;
-
   gap: 24px;
-
-  color: #706b63;
-
-  font-family: "DM Sans", sans-serif;
-
-  font-size: 14px;
+  padding: 14px 0;
+  border-block: 1px solid var(--rule);
 }
-
-.post-details-author,
-.post-details-date,
-.post-details-likes {
-  display: flex;
-
-  align-items: center;
-
-  gap: 8px;
+.comments {
+  scroll-margin-top: 24px;
+  margin-top: 48px;
+  outline: 0;
 }
-
-/* =========================================================
-   AUTHOR AVATAR
-   ========================================================= */
-
-.details-avatar {
-  width: 34px;
-  height: 34px;
-
-  display: flex;
-
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 50%;
-
-  background: #e8e2d8;
-
-  color: #5f584f;
+.comments h2 {
+  margin-bottom: 22px;
+  font-size: 2rem;
 }
-
-/* =========================================================
-   DIVIDER
-   ========================================================= */
-
-.post-details-divider {
-  width: 100%;
-
-  height: 1px;
-
-  margin: 38px 0 42px;
-
-  background: #ded9d0;
+.comments h2 span {
+  color: var(--muted);
+  font-size: 1.44rem;
 }
-
-/* =========================================================
-   STORY TEXT
-   ========================================================= */
-
-.post-details-text {
-  color: #302d29;
-
-  font-family: "DM Sans", sans-serif;
-
-  font-size: 18px;
-
-  line-height: 1.9;
-
-  white-space: pre-wrap;
+.reply,
+.comment {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
 }
-
-/* =========================================================
-   LOADING
-   ========================================================= */
-
-.post-details-loading {
-  max-width: 900px;
-
-  margin: 0 auto;
-
-  padding-top: 100px;
-
-  text-align: center;
-
-  color: #777168;
-
-  font-family: "DM Sans", sans-serif;
-
-  font-size: 16px;
+.reply,
+.prompt {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 22px;
+  margin-bottom: 20px;
 }
-
-/* =========================================================
-   NOT FOUND
-   ========================================================= */
-
-.post-not-found {
-  max-width: 600px;
-
-  margin: 100px auto;
-
-  padding: 60px 30px;
-
-  text-align: center;
-
-  background: #fffdf9;
-
-  border: 1px solid #e1ddd4;
-
-  border-radius: 18px;
-}
-
-.post-not-found h2 {
-  margin: 0 0 12px;
-
-  color: #1f1d1a;
-
-  font-family: "Playfair Display", Georgia, serif;
-
-  font-size: 36px;
-
-  font-weight: 500;
-}
-
-.post-not-found p {
-  margin: 0;
-
-  color: #777168;
-
-  font-family: "DM Sans", sans-serif;
-
-  font-size: 15px;
-}
-
-/* =========================================================
-   RESPONSIVE
-   ========================================================= */
-
-@media (max-width: 768px) {
-  .post-details-page {
-    padding: 45px 18px 70px;
-  }
-
-  .post-details-back {
-    margin-bottom: 26px;
-  }
-
-  .post-details-media-container {
-    margin-bottom: 30px;
-
-    border-radius: 14px;
-  }
-
-  .post-details-content {
-    padding: 0;
-  }
-
-  .post-details-content h1 {
-    font-size: 42px;
-
-    letter-spacing: -0.8px;
-
-    margin-bottom: 22px;
-  }
-
-  .post-details-meta {
-    gap: 16px;
-  }
-
-  .post-details-divider {
-    margin: 30px 0 34px;
-  }
-
-  .post-details-text {
-    font-size: 17px;
-
-    line-height: 1.8;
-  }
-
-  .post-details-media {
-    max-height: 70vh;
-  }
-}
-
-@media (max-width: 480px) {
-  .post-details-page {
-    padding: 35px 15px 60px;
-  }
-
-  .post-details-content h1 {
-    font-size: 34px;
-  }
-
-  .post-details-meta {
-    flex-direction: column;
-
-    align-items: flex-start;
-
-    gap: 12px;
-  }
-
-  .post-details-media-container {
-    border-radius: 12px;
-  }
-
-  .post-details-media {
-    max-height: 65vh;
-  }
-
-  .post-details-text {
-    font-size: 16px;
-
-    line-height: 1.75;
-  }
-
-  .post-not-found {
-    margin: 70px auto;
-
-    padding: 45px 20px;
-  }
-
-  .post-not-found h2 {
-    font-size: 30px;
-  }
-}
-
-/* =========================================================
-   COMMENTS
-========================================================= */
-
-.post-comments {
-  margin-top: 64px;
-  padding-top: 42px;
-  border-top: 1px solid #e8e2d9;
-  scroll-margin-top: 100px;
-}
-
-.post-comments-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 28px;
-  color: #8a8176;
-}
-
-.post-comments-label {
-  display: block;
-  margin-bottom: 7px;
-  color: #a09588;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.post-comments-header h2 {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0;
-  color: #2f2b27;
-  font-family: "Fraunces", serif;
-  font-size: 30px;
-  font-weight: 500;
-}
-
-.post-comments-header h2 span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 26px;
-  height: 26px;
-  padding: 0 7px;
-  border-radius: 20px;
-  background: #f1ede6;
-  color: #81786d;
-  font-family: "Instrument Sans", sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-/* =========================================================
-   COMMENT FORM
-========================================================= */
-
-.post-comment-form {
-  padding: 18px;
-  border: 1px solid #e5ded4;
-  border-radius: 16px;
-  background: #faf8f4;
-  transition: border-color 0.2s ease;
-}
-
-.post-comment-form:focus-within {
-  border-color: #cfc5b8;
-}
-
-.post-comment-form textarea {
-  width: 100%;
-  min-height: 105px;
+.reply textarea {
+  background: transparent;
+  padding: 4px 6px;
+  border: none;
+  min-height: 94px;
   resize: vertical;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: #332f2a;
-  font-family: "Instrument Sans", sans-serif;
-  font-size: 14px;
-  line-height: 1.7;
 }
-
-.post-comment-form textarea::placeholder {
-  color: #a8a096;
-}
-
-.post-comment-form-bottom {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
+.reply .between {
+  border-top: 1px solid var(--rule);
   padding-top: 12px;
-  border-top: 1px solid #e8e2da;
 }
-
-.post-comment-form-bottom span {
-  color: #a29a91;
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.post-comment-form-bottom button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 17px;
-  border: none;
-  border-radius: 9px;
-  background: #332f2a;
-  color: #fff;
-  cursor: pointer;
-  font-family: "Instrument Sans", sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  transition:
-    transform 0.2s ease,
-    opacity 0.2s ease;
-}
-
-.post-comment-form-bottom button:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-.post-comment-form-bottom button:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
-}
-
-/* =========================================================
-   LOGIN MESSAGE
-========================================================= */
-
-.post-comments-login {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 16px 18px;
-  border: 1px solid #e5ded4;
-  border-radius: 14px;
-  background: #faf8f4;
-  color: #777067;
-  font-size: 13px;
-}
-
-.post-comments-login a {
-  margin-left: auto;
-  color: #332f2a;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* =========================================================
-   ERROR
-========================================================= */
-
-.post-comment-error {
-  margin-top: 10px;
-  padding: 10px 13px;
-  border-radius: 9px;
-  background: #fff3f1;
-  color: #a04b42;
-  font-size: 12px;
-}
-
-/* =========================================================
-   COMMENTS LIST
-========================================================= */
-
-.post-comments-list {
-  display: flex;
-  flex-direction: column;
-  margin-top: 30px;
-}
-
-.post-comment {
-  display: flex;
-  gap: 14px;
+.comment {
   padding: 22px 0;
-  border-bottom: 1px solid #eee9e2;
+  border-bottom: 1px solid var(--rule);
 }
-
-.post-comment:first-child {
-  padding-top: 4px;
-}
-
-.post-comment-avatar {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: #eee9e1;
-  color: #81786e;
-}
-
-.post-comment-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.post-comment-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.post-comment-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-
-.post-comment-top strong {
-  color: #35312c;
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.post-comment-top span {
-  color: #a49c93;
-  font-size: 11px;
-}
-
-.post-comment-body p {
-  margin: 0;
-  color: #5e5750;
-  font-size: 13px;
-  line-height: 1.7;
+.comment p {
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  color: var(--ink);
+  line-height: 1.7;
 }
-
-.post-comment-delete {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 9px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: #a49a91;
-  cursor: pointer;
-  font-family: "Instrument Sans", sans-serif;
-  font-size: 11px;
+.comment .between {
+  min-height: 40px;
+  flex-wrap: nowrap;
 }
-
-.post-comment-delete:hover {
-  color: #9b4b43;
+.comment .row {
+  gap: 4px 14px;
 }
-
-.post-comment-delete:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-/* =========================================================
-   EMPTY COMMENTS
-========================================================= */
-
-.post-comments-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 55px 20px;
+.no-comments {
   text-align: center;
-  color: #a29a91;
+  padding: 26px 0;
 }
-
-.post-comments-empty svg {
-  margin-bottom: 12px;
-}
-
-.post-comments-empty h3 {
-  margin: 0 0 5px;
-  color: #575049;
-  font-family: "Fraunces", serif;
-  font-size: 20px;
-  font-weight: 500;
-}
-
-.post-comments-empty p {
-  max-width: 340px;
-  margin: 0;
-  color: #a29a91;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-/* =========================================================
-   MOBILE
-========================================================= */
-
-@media (max-width: 640px) {
-  .post-comments {
-    margin-top: 45px;
-    padding-top: 30px;
+@media (max-width: 600px) {
+  .reader header {
+    gap: 18px;
   }
-
-  .post-comments-header h2 {
-    font-size: 25px;
-  }
-
-  .post-comment-form-bottom {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .post-comment-form-bottom button {
+  .cover {
     width: 100%;
-    justify-content: center;
+    margin-top: 24px;
   }
-
-  .post-comments-login {
-    flex-wrap: wrap;
+  .cover img,
+  .cover video {
+    border-radius: 0;
   }
-
-  .post-comments-login a {
-    margin-left: 0;
+  .reply {
+    padding: 16px;
+    display: block;
+  }
+  .reply .avatar {
+    display: none;
+  }
+  .comment {
+    gap: 10px;
+  }
+  .comments {
+    margin-top: 32px;
+  }
+  .comment .between {
+    margin-bottom: 10px;
   }
 }

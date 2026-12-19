@@ -36,4 +36,6 @@ const journeySchema = new mongoose.Schema(
   },
 );
 
+journeySchema.index({ owner: 1, createdAt: -1, _id: -1 });
+journeySchema.index({ isPublic: 1, _id: 1 });
 module.exports = mongoose.model("Journey", journeySchema);

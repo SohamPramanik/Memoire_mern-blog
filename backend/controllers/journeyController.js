@@ -2,38 +2,37 @@ const mongoose = require("mongoose");
 
 const Journey = require("../models/Journey");
 const Post = require("../models/Post");
+const {
+  publicJourney,
+  publicEntry,
+  previewIds,
+  locked,
+} = require("./visibility");
 
 // =========================================================
 // CREATE JOURNEY
 // =========================================================
 
 const createJourney = async (req, res) => {
-  try {
-    const { title, description } = req.body;
+  const { title, description } = req.body;
 
-    if (!title || !title.trim()) {
-      return res.status(400).json({
-        message: "Journey title is required.",
-      });
-    }
-
-    const journey = await Journey.create({
-      title: title.trim(),
-      description: description?.trim() || "",
-      owner: req.user,
-    });
-
-    res.status(201).json({
-      message: "Journey created successfully.",
-      journey,
-    });
-  } catch (error) {
-    console.error("CREATE JOURNEY ERROR:", error);
-
-    res.status(500).json({
-      message: "Failed to create journey.",
+  if (!title || !title.trim()) {
+    return res.status(400).json({
+      message: "Journey title is required.",
     });
   }
+
+  const journey = await Journey.create({
+    title: title.trim(),
+    description: description?.trim() || "",
+    isPublic: req.body.isPublic ?? true,
+    owner: req.user,
+  });
+
+  res.status(201).json({
+    message: "Journey created successfully.",
+    journey,
+  });
 };
 
 // =========================================================
@@ -41,184 +40,129 @@ const createJourney = async (req, res) => {
 // =========================================================
 
 const getMyJourneys = async (req, res) => {
-  try {
-    const journeys = await Journey.find({
-      owner: req.user,
-    })
-      .sort({ createdAt: -1 })
-      .lean();
+  const journeys = await Journey.find({
+    owner: req.user,
+  })
+    .sort({ createdAt: -1 })
+    .lean();
 
-    const journeysWithCounts = await Promise.all(
-      journeys.map(async (journey) => {
-        const momentCount = await Post.countDocuments({
-          journey: journey._id,
-        });
-
-        return {
-          ...journey,
-          momentCount,
-        };
-      }),
-    );
-
-    res.json(journeysWithCounts);
-  } catch (error) {
-    console.error("GET JOURNEYS ERROR:", error);
-
-    res.status(500).json({
-      message: "Failed to fetch journeys.",
-    });
-  }
+  const counts = await Post.aggregate([
+    { $match: { journey: { $in: journeys.map((item) => item._id) } } },
+    { $group: { _id: "$journey", count: { $sum: 1 } } },
+  ]);
+  const byId = new Map(counts.map((item) => [String(item._id), item.count]));
+  res.json(
+    journeys.map((item) => ({
+      ...item,
+      momentCount: byId.get(String(item._id)) || 0,
+    })),
+  );
 };
 
-// =========================================================
-// GET SINGLE JOURNEY
-// =========================================================
+// The directory is independent of the owner's private workspace and of feed pagination.
+async function getPublicJourneys(req, res) {
+  const rows = await Journey.find(publicJourney)
+    .select("title description createdAt owner coverImage")
+    .populate("owner", "username avatar")
+    .lean();
+  const ids = rows.map((j) => j._id);
+  const stats = await Post.aggregate([
+    { $match: { ...publicEntry, journey: { $in: ids } } },
+
+    {
+      $group: {
+        _id: "$journey",
+        momentCount: { $sum: 1 },
+        lastEntry: { $max: "$createdAt" },
+        likesCount: { $sum: { $size: { $ifNull: ["$likes", []] } } },
+      },
+    },
+  ]);
+  const counts = new Map(stats.map(({ _id, ...rest }) => [String(_id), rest]));
+  res.json(
+    rows
+      .map((j) => ({
+        ...j,
+        momentCount: 0,
+        likesCount: 0,
+        ...counts.get(String(j._id)),
+      }))
+      .sort(
+        (a, b) => (b.lastEntry || b.createdAt) - (a.lastEntry || a.createdAt),
+      ),
+  );
+}
 
 const getSingleJourney = async (req, res) => {
-  try {
-    // -------------------------------------------------------
-    // VALIDATE MONGODB ID
-    // -------------------------------------------------------
-
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-      return res.status(400).json({
-        message: "Invalid journey ID.",
-      });
-    }
-
-    // -------------------------------------------------------
-    // FIND JOURNEY
-    // -------------------------------------------------------
-
-    const journey = await Journey.findById(req.params.id)
-      .populate("owner", "username avatar bio")
-      .lean();
-
-    if (!journey) {
-      return res.status(404).json({
-        message: "Journey not found.",
-      });
-    }
-
-    // -------------------------------------------------------
-    // GET MOMENTS
-    // -------------------------------------------------------
-
-    const moments = await Post.find({
-      journey: journey._id,
-    })
-      .populate("author", "username avatar")
-      .sort({
-        createdAt: 1,
-      })
-      .lean();
-
-    // -------------------------------------------------------
-    // FILTER MOMENTS
-    // -------------------------------------------------------
-
-    const visibleMoments = moments.filter((moment) => {
-      // Public moments
-      if (moment.privacy === "public") {
-        return true;
-      }
-
-      // Private moments
-      if (
-        moment.privacy === "private" &&
-        journey.owner &&
-        String(journey.owner._id) === String(req.user)
-      ) {
-        return true;
-      }
-
-      // If privacy isn't explicitly defined,
-      // allow it for the journey owner.
-      if (
-        moment.privacy === undefined &&
-        journey.owner &&
-        String(journey.owner._id) === String(req.user)
-      ) {
-        return true;
-      }
-
-      return false;
-    });
-
-    // -------------------------------------------------------
-    // RESPONSE
-    // -------------------------------------------------------
-
-    res.json({
-      journey,
-      moments: visibleMoments,
-    });
-  } catch (error) {
-    console.error("GET JOURNEY ERROR:", error);
-
-    res.status(500).json({
-      message: "Failed to fetch journey.",
-    });
-  }
+  if (!mongoose.isObjectIdOrHexString(req.params.id))
+    return res.status(400).json({ message: "Invalid journey ID." });
+  const filter = req.user
+    ? { $or: [publicJourney, { owner: req.user }] }
+    : publicJourney;
+  const journey = await Journey.findOne({ _id: req.params.id, ...filter })
+    .populate("owner", "username avatar bio")
+    .lean();
+  if (!journey) return res.status(404).json({ message: "Journey not found." });
+  const visible = req.user
+    ? { $or: [publicEntry, { author: req.user }] }
+    : publicEntry;
+  const moments = await Post.find({ journey: journey._id, ...visible })
+    .select("-comments -likes")
+    .populate("author", "username avatar")
+    .sort({ createdAt: 1, _id: 1 })
+    .lean();
+  if (req.user) return res.json({ journey, moments });
+  const preview = new Set(await previewIds());
+  res.json({
+    journey,
+    moments: moments.map((p) => (preview.has(String(p._id)) ? p : locked(p))),
+  });
 };
 
-// =========================================================
-// UPDATE JOURNEY
-// =========================================================
-
 const updateJourney = async (req, res) => {
-  try {
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-      return res.status(400).json({
-        message: "Invalid journey ID.",
-      });
-    }
-
-    const journey = await Journey.findOne({
-      _id: req.params.id,
-      owner: req.user,
-    });
-
-    if (!journey) {
-      return res.status(404).json({
-        message: "Journey not found or unauthorized.",
-      });
-    }
-
-    if (req.body.title !== undefined) {
-      const title = req.body.title.trim();
-
-      if (!title) {
-        return res.status(400).json({
-          message: "Journey title cannot be empty.",
-        });
-      }
-
-      journey.title = title;
-    }
-
-    if (req.body.description !== undefined) {
-      journey.description = req.body.description.trim();
-    }
-
-    if (req.body.isPublic !== undefined) {
-      journey.isPublic = req.body.isPublic;
-    }
-
-    await journey.save();
-
-    res.json({
-      message: "Journey updated successfully.",
-      journey,
-    });
-  } catch (error) {
-    console.error("UPDATE JOURNEY ERROR:", error);
-
-    res.status(500).json({
-      message: "Failed to update journey.",
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({
+      message: "Invalid journey ID.",
     });
   }
+
+  const journey = await Journey.findOne({
+    _id: req.params.id,
+    owner: req.user,
+  });
+
+  if (!journey) {
+    return res.status(404).json({
+      message: "Journey not found or unauthorized.",
+    });
+  }
+
+  if (req.body.title !== undefined) {
+    const title = req.body.title.trim();
+
+    if (!title) {
+      return res.status(400).json({
+        message: "Journey title cannot be empty.",
+      });
+    }
+
+    journey.title = title;
+  }
+
+  if (req.body.description !== undefined) {
+    journey.description = req.body.description.trim();
+  }
+
+  if (req.body.isPublic !== undefined) {
+    journey.isPublic = req.body.isPublic;
+  }
+
+  await journey.save();
+
+  res.json({
+    message: "Journey updated successfully.",
+    journey,
+  });
 };
 
 // =========================================================
@@ -226,54 +170,46 @@ const updateJourney = async (req, res) => {
 // =========================================================
 
 const deleteJourney = async (req, res) => {
-  try {
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-      return res.status(400).json({
-        message: "Invalid journey ID.",
-      });
-    }
-
-    const journey = await Journey.findOne({
-      _id: req.params.id,
-      owner: req.user,
-    });
-
-    if (!journey) {
-      return res.status(404).json({
-        message: "Journey not found or unauthorized.",
-      });
-    }
-
-    // -------------------------------------------------------
-    // DO NOT DELETE MOMENTS
-    //
-    // They become standalone moments.
-    // -------------------------------------------------------
-
-    await Post.updateMany(
-      {
-        journey: journey._id,
-      },
-      {
-        $set: {
-          journey: null,
-          isStandalone: true,
-        },
-      },
-    );
-
-    await journey.deleteOne();
-
-    res.json({
-      message: "Journey deleted successfully.",
-    });
-  } catch (error) {
-    console.error("DELETE JOURNEY ERROR:", error);
-
-    res.status(500).json({
-      message: "Failed to delete journey.",
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({
+      message: "Invalid journey ID.",
     });
   }
+
+  const journey = await Journey.findOne({
+    _id: req.params.id,
+    owner: req.user,
+  });
+
+  if (!journey) {
+    return res.status(404).json({
+      message: "Journey not found or unauthorized.",
+    });
+  }
+
+  // -------------------------------------------------------
+  // DO NOT DELETE MOMENTS
+  //
+  // They become standalone moments.
+  // -------------------------------------------------------
+
+  // Set privacy in the same write that detaches each moment.
+  await Post.updateMany(
+    { journey: journey._id },
+    {
+      $set: {
+        ...(journey.isPublic === false ? { privacy: "private" } : {}),
+        journey: null,
+        isStandalone: true,
+      },
+    },
+  );
+
+  await journey.deleteOne();
+
+  res.json({
+    message: "Journey deleted successfully.",
+  });
 };
 
 // =========================================================
@@ -281,6 +217,7 @@ const deleteJourney = async (req, res) => {
 // =========================================================
 
 module.exports = {
+  getPublicJourneys,
   createJourney,
   getMyJourneys,
   getSingleJourney,

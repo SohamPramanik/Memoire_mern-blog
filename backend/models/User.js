@@ -10,6 +10,8 @@ const userSchema = new mongoose.Schema(
       maxlength: 30,
     },
 
+    usernameKey: { type: String, unique: true, sparse: true, select: false },
+
     email: {
       type: String,
       required: true,
@@ -19,6 +21,7 @@ const userSchema = new mongoose.Schema(
     },
 
     password: {
+      select: false,
       type: String,
       required: true,
       minlength: 6,
@@ -29,6 +32,8 @@ const userSchema = new mongoose.Schema(
       default: "",
       maxlength: 250,
     },
+
+    avatarPublicId: { type: String, select: false },
 
     avatar: {
       type: String,
@@ -51,7 +56,10 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    optimisticConcurrency: true,
   },
 );
+
+userSchema.index({ username: 1 }, { collation: { locale: "en", strength: 2 } });
 
 module.exports = mongoose.model("User", userSchema);

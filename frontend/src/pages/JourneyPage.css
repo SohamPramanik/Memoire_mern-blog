@@ -1,512 +1,105 @@
-/* =========================================================
-   MEMOIRE — JOURNEY DETAILS
-   Cool Editorial / Literary Theme
-   ========================================================= */
-
-.journey-details-page {
-  --paper: #f4f5f1;
-  --surface: #ffffff;
-  --surface-soft: #e9ece8;
-  --ink: #0f1f2e;
-  --ink-soft: #3e4f60;
-  --muted: #5d6d7c;
-  --faint: #7b8995;
-  --line: #d9ded9;
-  --line-strong: #c5ccc8;
-  --accent: #2f7fb8;
-  --accent-dark: #1d557e;
-  --accent-wash: #e9f2f8;
-
-  min-height: calc(100vh - 80px);
-  background: var(--paper);
-  color: var(--ink);
-  padding: 70px 24px 100px;
-  font-family:
-    "Instrument Sans",
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+.journey {
+  padding: 26px 0 var(--section);
 }
-
-.journey-details-page * {
-  box-sizing: border-box;
-}
-
-/* =========================================================
-   HEADER
-   ========================================================= */
-
-.journey-header {
-  max-width: 900px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.journey-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--muted);
-  text-decoration: none;
-  font-size: 13px;
-  margin-bottom: 42px;
-  transition:
-    color 0.2s ease,
-    gap 0.2s ease;
-}
-
-.journey-back-link:hover {
-  color: var(--ink);
-  gap: 10px;
-}
-
-.journey-header-icon {
-  width: 48px;
-  height: 48px;
-  margin: 0 auto 18px;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-  background: var(--surface);
-}
-
-.journey-eyebrow {
-  display: block;
-  font-size: 11px;
-  letter-spacing: 3px;
-  font-weight: 600;
-  color: var(--accent);
-  margin-bottom: 14px;
-}
-
-.journey-header h1 {
-  margin: 0;
-  color: var(--ink);
-  font-family:
-    "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  font-size: clamp(42px, 6vw, 68px);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-.journey-header > p {
-  max-width: 650px;
-  margin: 22px auto 0;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.8;
-}
-
-.journey-header-meta {
-  display: flex;
-  justify-content: center;
-  gap: 22px;
-  flex-wrap: wrap;
-  margin-top: 25px;
-}
-
-.journey-header-meta span {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--faint);
-  font-size: 12px;
-}
-
-/* =========================================================
-   TIMELINE SECTION
-   ========================================================= */
-
-.journey-timeline-section {
-  max-width: 900px;
-  margin: 80px auto 0;
-}
-
-.journey-timeline {
-  position: relative;
-}
-
-/* =========================================================
-   TIMELINE ITEM
-   ========================================================= */
-
-.journey-timeline-item {
-  position: relative;
+.journey-lead {
   display: grid;
-  grid-template-columns: 70px 1fr;
-  gap: 25px;
-}
-
-/* =========================================================
-   TIMELINE MARKER
-   ========================================================= */
-
-.journey-timeline-marker {
-  position: relative;
-  display: flex;
-  justify-content: center;
-}
-
-.journey-timeline-dot {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  color: var(--accent);
-  display: flex;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--s7);
   align-items: center;
-  justify-content: center;
-  font-family:
-    "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  font-size: 15px;
-  position: relative;
-  z-index: 2;
+  padding: 32px 0 var(--section);
+  border-bottom: 1px solid var(--rule);
 }
-
-.journey-timeline-line {
+.journey-lead p {
+  white-space: pre-wrap;
+  font-size: var(--lead);
+}
+.journey-lead figure {
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.journey-lead figure img,
+.journey-lead video {
+  width: 100%;
+  aspect-ratio: 1.32;
+  object-fit: cover;
+  object-position: 80% center;
+}
+.timeline {
+  max-width: 790px;
+  margin: var(--section) auto 0;
+}
+.timeline ol {
+  list-style: none;
+  padding: 0;
+  margin-top: 42px;
+}
+.timeline li {
+  position: relative;
+  display: flex;
+  align-items: start;
+  gap: clamp(14px, 4vw, 56px);
+  --size: 48px;
+}
+.ordinal {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  width: var(--size);
+  height: var(--size);
+  flex: none;
+  font: 500 1.18rem/1 var(--serif);
+  padding-top: 4px;
+  color: var(--accent);
+}
+.timeline li:not(:last-child):before {
+  content: "";
   position: absolute;
-  top: 42px;
+  left: calc(var(--size) / 2);
+  top: var(--size);
   bottom: 0;
-  width: 1px;
-  background: var(--line);
+  border-left: 1px solid #b4c9be;
 }
-
-/* =========================================================
-   DAY CARD
-   ========================================================= */
-
-.journey-day-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  padding: 30px 32px;
-  margin-bottom: 38px;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    border-color 0.2s ease;
+.entry-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 8px 0 44px;
 }
-
-.journey-day-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--line-strong);
-  box-shadow: 0 14px 38px rgba(15, 31, 46, 0.07);
+.entry-copy h3 {
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
 }
-
-/* =========================================================
-   DAY TOP
-   ========================================================= */
-
-.journey-day-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 17px;
+.entry-copy p {
+  font: 400 1.22rem/1.6 var(--serif);
 }
-
-.journey-day-label {
-  font-size: 10px;
-  letter-spacing: 2.5px;
-  color: var(--accent);
-  font-weight: 700;
+.entry-copy :is(img, video) {
+  width: 100%;
+  max-height: 370px;
+  object-fit: contain;
+  border-radius: var(--small-radius);
+  background: #eeede5;
 }
-
-.journey-day-date {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--faint);
-  font-size: 11px;
-}
-
-/* =========================================================
-   TITLE
-   ========================================================= */
-
-.journey-day-card h2 {
-  margin: 0 0 12px;
-  color: var(--ink);
-  font-family:
-    "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  font-size: 30px;
-  font-weight: 500;
-  line-height: 1.2;
-}
-
-/* =========================================================
-   PREVIEW
-   ========================================================= */
-
-.journey-day-card > p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.8;
-}
-
-/* =========================================================
-   FOOTER
-   ========================================================= */
-
-.journey-day-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  margin-top: 25px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
-
-.journey-day-footer > span {
-  color: var(--faint);
-  font-size: 11px;
-}
-
-.journey-day-read {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--ink-soft);
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
-  transition:
-    color 0.2s ease,
-    gap 0.2s ease;
-}
-
-.journey-day-read:hover {
-  color: var(--accent);
-  gap: 10px;
-}
-
-/* =========================================================
-   EMPTY / ERROR
-   ========================================================= */
-
-.journey-empty,
-.journey-error {
-  max-width: 600px;
-  margin: 0 auto;
-  text-align: center;
-  padding: 70px 30px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.journey-empty svg,
-.journey-error svg {
-  color: var(--accent);
-  margin-bottom: 18px;
-}
-
-.journey-empty span,
-.journey-error span {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 2.5px;
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.journey-empty h2,
-.journey-error h2 {
-  font-family:
-    "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  font-weight: 500;
-  color: var(--ink);
-}
-
-.journey-empty p {
-  color: var(--muted);
-  line-height: 1.7;
-}
-
-.journey-empty a,
-.journey-error a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink-soft);
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
-  margin-top: 15px;
-  transition:
-    color 0.2s ease,
-    gap 0.2s ease;
-}
-
-.journey-empty a:hover,
-.journey-error a:hover {
-  color: var(--accent);
-  gap: 10px;
-}
-
-/* =========================================================
-   LOADING
-   ========================================================= */
-
-.journey-loading {
-  min-height: 60vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-}
-
-.journey-loader {
-  width: 30px;
-  height: 30px;
-  border: 2px solid var(--line);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: journey-spin 0.8s linear infinite;
-  margin-bottom: 15px;
-}
-
-@keyframes journey-spin {
-  to {
-    transform: rotate(360deg);
+@media (max-width: 900px) {
+  .journey-lead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
-}
-
-/* =========================================================
-   DAY ACTIONS
-   ========================================================= */
-
-.journey-day-actions {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.journey-day-edit,
-.journey-day-read {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.journey-day-edit {
-  color: var(--faint);
-  transition: color 0.2s ease;
-}
-
-.journey-day-edit:hover {
-  color: var(--accent);
-}
-
-.journey-day-read {
-  color: var(--ink-soft);
-  transition:
-    color 0.2s ease,
-    gap 0.2s ease;
-}
-
-.journey-day-read:hover {
-  color: var(--accent);
-  gap: 10px;
-}
-
-/* =========================================================
-   MOBILE
-   ========================================================= */
-
-@media (max-width: 700px) {
-  .journey-details-page {
-    padding: 45px 16px 70px;
+  .journey-lead figure {
+    grid-row: 1;
   }
-
-  .journey-timeline-item {
-    grid-template-columns: 45px 1fr;
-    gap: 14px;
+  .journey-lead figure img {
+    aspect-ratio: 2.5;
   }
-
-  .journey-timeline-dot {
-    width: 36px;
-    height: 36px;
-    font-size: 13px;
+  .timeline li {
+    --size: 36px;
   }
-
-  .journey-day-card {
-    padding: 22px;
+  .journey-lead .row {
+    gap: 6px;
   }
-
-  .journey-day-top {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .journey-day-card h2 {
-    font-size: 25px;
-  }
-
-  .journey-day-footer {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .journey-day-actions {
-    width: 100%;
-    justify-content: space-between;
-  }
-}
-
-@media (max-width: 420px) {
-  .journey-details-page {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-
-  .journey-header h1 {
-    font-size: 40px;
-  }
-
-  .journey-header > p {
-    font-size: 14px;
-  }
-
-  .journey-timeline-item {
-    grid-template-columns: 38px 1fr;
-    gap: 10px;
-  }
-
-  .journey-timeline-dot {
-    width: 32px;
-    height: 32px;
-  }
-
-  .journey-day-card {
-    padding: 19px;
-  }
-
-  .journey-day-card h2 {
-    font-size: 23px;
-  }
-
-  .journey-day-card > p {
-    font-size: 14px;
-  }
-
-  .journey-day-actions {
-    gap: 12px;
-  }
-
-  .journey-day-edit,
-  .journey-day-read {
-    font-size: 12px;
+  .journey-lead .btn:not(.icon) {
+    font-size: 0.88rem;
+    padding-inline: 12px;
   }
 }

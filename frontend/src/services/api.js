@@ -1,51 +1,66 @@
 import axios from "axios";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL;
+const baseURL = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "");
+const API = axios.create({ baseURL, timeout: 45000 });
 
-if (!API_BASE_URL) {
-  console.error("VITE_API_URL is not configured.");
+export function clearSession() {
+  for (const key of ["token", "user", "userId"]) localStorage.removeItem(key);
+  window.dispatchEvent(new Event("auth-change"));
 }
 
-const API = axios.create({
-  baseURL: API_BASE_URL,
-  withCredentials: true,
+export function getUser() {
+  try {
+    return JSON.parse(localStorage.getItem("user"));
+  } catch {
+    return null;
+  }
+}
+
+// Repair sessions saved by the prior client, which expected user._id.
+if (localStorage.getItem("token") && !localStorage.getItem("userId")) {
+  const user = getUser();
+  const id = user?.id || user?._id;
+  if (id) localStorage.setItem("userId", id);
+  else clearSession();
+}
+
+export function mediaUrl(media) {
+  const value = typeof media === "string" ? media : media?.url;
+  if (!value) return "";
+  if (/^https?:\/\//i.test(value)) return value;
+  const name = value.replace(/^\/?(uploads\/)?/, "");
+  return baseURL.replace(/\/api$/, "") + "/uploads/" + name;
+}
+
+API.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token && !["/auth/login","/auth/register"].includes(config.url)) {
+    config.headers.Authorization = "Bearer " + token;
+  }
+  if (config.data instanceof FormData) config.timeout = 90000;
+  return config;
 });
-
-/* =========================================================
-   REQUEST INTERCEPTOR
-   ========================================================= */
-
-API.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("token");
-
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  },
-);
-
-/* =========================================================
-   RESPONSE INTERCEPTOR
-   ========================================================= */
 
 API.interceptors.response.use(
   (response) => {
+    if (typeof response.data === "string") throw new Error("Unexpected API response.");
     return response;
   },
   (error) => {
-    if (error.response?.status === 401) {
-      // Don't automatically remove the token.
-      // Protected routes can handle authentication separately.
+    const token = localStorage.getItem("token");
+    if (error.response?.status === 401 && token &&
+        error.config?.headers?.Authorization === "Bearer " + token) {
+      clearSession();
+      window.location.replace("/login?expired=1");
     }
-
     return Promise.reject(error);
   },
 );
+
+export function requestError(error, fallback) {
+  if (error.code === "ECONNABORTED") return "The request timed out. Check your connection and try again.";
+  if (!error.response) return "Unable to reach Memoire. Please try again shortly.";
+  return error.response.data?.message || fallback;
+}
 
 export default API;
