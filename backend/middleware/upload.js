@@ -107,6 +107,7 @@ exports.avatar = parse("avatar", 1, limits.avatarMB, true);
 // Called only after ownership and form validation.
 exports.send = async (file, folder = "memoire/posts") => {
   if (!file) return;
+  if (process.env.NODE_ENV === "development") folder = "memoire-dev/" + folder;
   const type = file.mimetype.startsWith("video/") ? "video" : "image";
   const result = await new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(

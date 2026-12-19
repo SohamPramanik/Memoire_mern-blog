@@ -148,7 +148,8 @@ async function start() {
   }
   try {
     await connectDB();
-    const server = app.listen(process.env.PORT || 5000, "0.0.0.0", (error) => {
+    const host = process.env.NODE_ENV === "development" ? "127.0.0.1" : "0.0.0.0";
+    const server = app.listen(process.env.PORT || 5000, host, (error) => {
       if (error) {
         console.error("Cannot listen", error.code);
         process.exitCode = 1;
@@ -164,6 +165,17 @@ async function start() {
     process.once("SIGTERM", shutdown);
     process.once("SIGINT", shutdown);
   } catch (error) {
+    if (process.env.NODE_ENV === "development") {
+      const servers = error.reason?.servers;
+      const reason = servers instanceof Map
+        ? [...servers.values()][0]?.error?.cause?.code
+        : error.code;
+      if (reason === "ECONNREFUSED") {
+        console.error("MongoDB refused the connection. Start the local instance with npm run dev.");
+      } else if (reason === 18) {
+        console.error("Local database authentication failed. Check the matching .mongo/local credentials.");
+      }
+    }
     console.error(
       "MongoDB startup failed. Check URI, access, DNS and indexes.",
       error.name,

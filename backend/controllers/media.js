@@ -24,6 +24,7 @@ function existing(post) {
 async function cleanup(items) {
   for (const item of items) {
     if (!item?.managed || !item.publicId || !item.url) continue;
+    if (process.env.NODE_ENV === "development" && !item.publicId.startsWith("memoire-dev/")) continue;
     try {
       const { url, publicId } = item;
       const used = await Promise.all([

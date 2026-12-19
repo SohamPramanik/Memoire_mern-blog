@@ -6,55 +6,84 @@ For the redesigned interface, see the [frontend guide](frontend/README.md) for c
 
 ## Local setup
 
-Use Node 24, npm and a local MongoDB server. From the repository root, run these PowerShell commands. They preserve existing environment files. The backend commands explicitly override any existing database URI, cloud settings and signing key for local work. Keep the overrides in the shell that starts the server.
+Install Node 24 and MongoDB Community Server. In PowerShell, check that
+`Get-Command mongod` finds the executable. The normal Windows MongoDB service
+on port 27017 can stay running. Memoire starts its own authenticated instance
+on 127.0.0.1:27018 for development.
+
+From the repository root, run these commands once. Existing environment files
+are preserved. The generated signing key stays in the ignored backend file.
 
 ```powershell
 npm --prefix backend ci
 npm --prefix frontend ci
-New-Item -ItemType Directory -Force .mongo/data
-mongod --bind_ip 127.0.0.1 --port 27018 --dbpath .mongo/data
+if (!(Test-Path backend/.env)) {
+  node -e "const fs=require('node:fs'); fs.writeFileSync('backend/.env',fs.readFileSync('backend/.env.example','utf8').replace('JWT_SECRET=', 'JWT_SECRET='+require('node:crypto').randomBytes(48).toString('hex')),{flag:'wx',mode:0o600})"
+}
+if (!(Test-Path frontend/.env.development)) {
+  Copy-Item frontend/.env.example frontend/.env.development
+}
 ```
 
-In a second terminal at the repository root, run the API.
+If upgrading, compare the files with [backend/.env.example](backend/.env.example)
+and [frontend/.env.example](frontend/.env.example). Use a fresh terminal without
+production overrides. Set `NODE_ENV=development`, `PORT=5000`,
+`MONGO_URI=mongodb://127.0.0.1:27018/memoire_dev` and
+`CLIENT_URL=http://localhost:5173`. Keep the local JWT key separate from Render.
+The only frontend setting needed is `VITE_API_URL=http://localhost:5000/api`.
+
+Run each command in a separate terminal at the repository root.
 
 ```powershell
-$env:MONGO_URI = 'mongodb://127.0.0.1:27018/memoire_dev'
-$env:JWT_SECRET = node -e "process.stdout.write(require('node:crypto').randomBytes(48).toString('hex'))"
-$env:CLIENT_URL = 'http://localhost:5173'
-$env:PORT = '5000'
-$env:NODE_ENV = 'development'
-$env:CLOUDINARY_CLOUD_NAME = 'disabled'
-$env:CLOUDINARY_API_KEY = 'disabled'
-$env:CLOUDINARY_API_SECRET = 'disabled'
-npm --prefix backend start
+npm --prefix backend run dev
 ```
 
-Use text-only stories for this setup. For media work, substitute credentials from an authorized **development** Cloudinary account. For persistent local settings use the keys in [backend/.env.example](backend/.env.example) in a private backend/.env. Generating a new signing key ends existing sessions.
-
-In a third terminal, start the frontend and open [Memoire](http://localhost:5173).
-
 ```powershell
-$env:VITE_API_URL = 'http://localhost:5000/api'
 npm --prefix frontend run dev -- --port 5173 --strictPort
 ```
 
-The development default is in frontend/vite.config.js. Use frontend/.env.development.local for overrides. Only the public API URL belongs in Vite environment variables. [Vite embeds these values at build time](https://vite.dev/guide/env-and-mode).
+Alternatively, use `npm run dev` inside each directory. Open
+[Memoire](http://localhost:5173) and check [API readiness](http://localhost:5000/health).
+Use Ctrl+C to stop each terminal. Avoid running two backend watchers or starting
+a second mongod manually on 27018. If startup fails, check
+`Get-NetTCPConnection -State Listen -LocalPort 27018,5000,5173` and the private
+`.mongo/local/mongod.log`. A refused loopback connection means the local listener
+was unavailable. Atlas IP rules do not affect this connection.
+
+The development launcher creates local operator and application credentials in
+`.mongo/local` beside its data directory. Protect this ignored directory as a
+unit. Never commit, share or discard it while keeping the database files.
+The API signs in as `memoire_dev` with read/write access only to that database.
+The launcher rejects other database URIs. Render uses `npm start` and its own
+environment. No Atlas login is needed for development.
+
+Text stories work without media credentials. For uploads, supply the three
+Cloudinary variables in backend/.env using a development account. Development
+uploads use the `memoire-dev/` prefix, and cleanup skips other prefixes. A folder
+does not restrict the privileges of a shared API key. Never put secrets in Vite.
 
 ## Verification
 
-With the dedicated local mongod above running, use a separate terminal. The test runner ignores backend/.env, generates a random database name on loopback, substitutes the Cloudinary transport and leaves the test database in place. It never drops a database or collection.
+The automated API suite uses a fresh random database on a separate local
+MongoDB test service (default 27017) and an offline media transport. It ignores
+backend/.env. Use a test-only instance that permits the suite to create its
+database. The managed application account on 27018 cannot create test databases.
 
 ```powershell
-$env:TEST_MONGO_PORT = '27018'
+$env:TEST_MONGO_PORT = '27017'
 npm --prefix backend test
 npm --prefix frontend run lint
 npm --prefix backend audit
 npm --prefix frontend audit
+```
+
+Run the production build in a separate terminal. Keep the production URL out
+of your development terminal.
+
+```powershell
 $env:VITE_API_URL = 'https://mern-blog-backend-0igg.onrender.com/api'
 npm --prefix frontend run build
 ```
-
-The production build requires an explicit HTTPS URL ending in /api. This example comes from the repository and must be confirmed before deployment. Building does not contact the API. For local browser work use the dev command above.
 
 ## Before updating an existing deployment
 
